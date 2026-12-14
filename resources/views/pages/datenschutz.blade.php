@@ -25,6 +25,13 @@
                     <li>Interessensbekundungen zur Mitgliedschaft (Minecraft-Name, Discord-Name, Motivation)</li>
                     <li>Protokoll administrativer Aktionen im internen Bereich</li>
                     <li>Server-Logs des Hosters</li>
+                    <li>
+                        Spielerstatistik im internen Bereich: Minecraft-Name und UUID, Zeitpunkte von
+                        Beitritt und Verlassen aus den Logs des Minecraft-Servers sowie die Werte aus den
+                        Minecraft-Statistikdateien (etwa Spielzeit und Strecken). IP-Adressen werden dabei
+                        nicht übernommen. Nur für das Team sichtbar. Spieler können sich auf Wunsch
+                        ausblenden lassen.
+                    </li>
                 </ul>
             </x-ui.prose>
         </div>
