@@ -86,6 +86,7 @@ final class StatsCalculator
             'hour_curve' => $this->hourCurve(),
             'top_hour_per_week' => $this->topHourPerWeek(),
             'end_reasons' => $this->endReasons(),
+            'players_by' => $this->playersBy(),
         ];
     }
 
@@ -375,6 +376,38 @@ final class StatsCalculator
                 }
             }
             $out[$week] = $best;
+        }
+
+        return $out;
+    }
+
+    /**
+     * Wer zu welchen Zeiten online war, in Minuten je Spieler. Für die
+     * Hinweise beim Überfahren der Diagramme.
+     *
+     * @return array{hour: array<int, array<string, int>>, slot: array<string, array<string, int>>, day: array<string, array<string, int>>}
+     */
+    private function playersBy(): array
+    {
+        $out = ['hour' => [], 'slot' => [], 'day' => []];
+        foreach ($this->sessions as $s) {
+            [$a, $b] = $this->minuteSpan($s);
+            $name = $this->name($s->uuid);
+            for ($m = $a; $m < $b;) {
+                $end = min($b, (intdiv($m, 60) + 1) * 60);
+                $h = $this->hours[intdiv($m, 60)];
+                $min = $end - $m;
+                $slot = $h['weekday'].'-'.$h['hour'];
+                $out['hour'][$h['hour']][$name] = ($out['hour'][$h['hour']][$name] ?? 0) + $min;
+                $out['slot'][$slot][$name] = ($out['slot'][$slot][$name] ?? 0) + $min;
+                $out['day'][$h['date']][$name] = ($out['day'][$h['date']][$name] ?? 0) + $min;
+                $m = $end;
+            }
+        }
+        foreach ($out as &$group) {
+            foreach ($group as &$byName) {
+                arsort($byName);
+            }
         }
 
         return $out;
