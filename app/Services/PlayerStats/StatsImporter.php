@@ -251,7 +251,7 @@ final class StatsImporter
             }
         }
         $this->userCache = $names;
-        $this->messages[] = "usercache.json: ".count($names)." Einträge gelesen, {$updated} Namen ergänzt.";
+        $this->messages[] = 'usercache.json: '.count($names)." Einträge gelesen, {$updated} Namen ergänzt.";
     }
 
     private function importStatsFiles(): void
