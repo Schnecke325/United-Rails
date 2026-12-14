@@ -11,9 +11,9 @@
     @pointerdown.outside="open = null"
     @keydown.escape.window="open = null"
     aria-label="Hauptnavigation"
-    class="hidden lg:block"
+    class="hidden xl:block"
 >
-    <ul class="flex items-center gap-1">
+    <ul class="flex items-center">
         @foreach ($groups as $index => $group)
             @php
                 $active = \App\Support\Navigation::isActive($group['href'] ?? null);

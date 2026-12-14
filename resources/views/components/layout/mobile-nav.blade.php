@@ -14,7 +14,7 @@
     x-data="{ open: false }"
     x-effect="document.body.style.overflow = open ? 'hidden' : ''"
     @keydown.escape.window="open = false"
-    class="lg:hidden"
+    class="xl:hidden"
 >
     <button
         type="button"
