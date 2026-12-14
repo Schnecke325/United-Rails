@@ -25,7 +25,7 @@ final class StatsCalculator
 
     private int $toMinute;
 
-    /** @var array<int, int> Spieler online je Minute ab $fromMinute */
+    /** @var array<int, int> Spieler online je Minute ab */
     private array $online = [];
 
     /** @var array<int, array{date: string, week: string, month: string, weekday: int, hour: int}> je Stunde ab Start */
@@ -36,6 +36,22 @@ final class StatsCalculator
 
     /** @var list<array{start: DateTimeImmutable, end: DateTimeImmutable|null, end_reason: string|null}> */
     private array $runs = [];
+
+    /** @var array<string, true> UUIDs, die nicht namentlich erscheinen */
+    private array $hidden = [];
+
+    /**
+     * Ausgeblendete Spieler zählen in Summen und Schnitten mit, erscheinen
+     * aber in keiner Rangliste und keinem Hinweis mit Namen.
+     *
+     * @param  list<string>  $uuids
+     */
+    public function withHidden(array $uuids): self
+    {
+        $this->hidden = array_fill_keys($uuids, true);
+
+        return $this;
+    }
 
     /** @param  list<array{start: DateTimeImmutable, end: DateTimeImmutable|null, end_reason: string|null}>  $runs */
     public function withRuns(array $runs): self
@@ -201,7 +217,7 @@ final class StatsCalculator
         return [
             'count' => $best,
             'at' => $bestAt === null ? null : $this->local(new DateTimeImmutable('@'.$bestAt)),
-            'players' => array_map(fn ($u) => $this->name($u), $bestPlayers),
+            'players' => array_values(array_map(fn ($u) => $this->name($u), array_filter($bestPlayers, fn ($u) => ! isset($this->hidden[$u])))),
         ];
     }
 
@@ -231,6 +247,9 @@ final class StatsCalculator
 
         $out = [];
         foreach ($first as $uuid => $t) {
+            if (isset($this->hidden[$uuid])) {
+                continue;
+            }
             $out[$t->setTimezone($this->tz)->format('o-\WW')][] = $this->name($uuid);
         }
         ksort($out);
@@ -247,6 +266,9 @@ final class StatsCalculator
     {
         $totals = [];
         foreach ($this->sessions as $s) {
+            if (isset($this->hidden[$s->uuid])) {
+                continue;
+            }
             if ($key === null) {
                 $totals['all'][$s->uuid] = ($totals['all'][$s->uuid] ?? 0) + $s->seconds($this->to);
 
@@ -279,7 +301,7 @@ final class StatsCalculator
     private function longestPerDay(): array
     {
         $perDay = [];
-        foreach ($this->sessions as $s) {
+        foreach ($this->visibleSessions() as $s) {
             foreach ($this->sessionBuckets($s, 'date') as $day => $minutes) {
                 $perDay[$day][$s->uuid] = ($perDay[$day][$s->uuid] ?? 0) + $minutes * 60;
             }
@@ -299,7 +321,7 @@ final class StatsCalculator
     /** @return list<array{name: string, start: string, end: string|null, seconds: int, end_reason: string|null}> */
     private function longestSessions(int $limit): array
     {
-        $sessions = $this->sessions;
+        $sessions = $this->visibleSessions();
         usort($sessions, fn ($a, $b) => $b->seconds($this->to) <=> $a->seconds($this->to));
 
         return array_map(fn (PlaySession $s) => [
@@ -315,7 +337,7 @@ final class StatsCalculator
     private function activeDays(): array
     {
         $days = [];
-        foreach ($this->sessions as $s) {
+        foreach ($this->visibleSessions() as $s) {
             foreach ($this->sessionBuckets($s, 'date') as $day => $_) {
                 $days[$s->uuid][$day] = true;
             }
@@ -402,7 +424,7 @@ final class StatsCalculator
     private function playersBy(): array
     {
         $out = ['hour' => [], 'slot' => [], 'day' => []];
-        foreach ($this->sessions as $s) {
+        foreach ($this->visibleSessions() as $s) {
             [$a, $b] = $this->minuteSpan($s);
             $name = $this->name($s->uuid);
             for ($m = $a; $m < $b;) {
@@ -533,7 +555,7 @@ final class StatsCalculator
     private function onlineNow(): array
     {
         $now = [];
-        foreach ($this->sessions as $s) {
+        foreach ($this->visibleSessions() as $s) {
             if ($s->isOpen()) {
                 $now[] = $this->name($s->uuid);
             }
@@ -565,6 +587,12 @@ final class StatsCalculator
         }
 
         return $out;
+    }
+
+    /** @return list<PlaySession> */
+    private function visibleSessions(): array
+    {
+        return array_values(array_filter($this->sessions, fn (PlaySession $s) => ! isset($this->hidden[$s->uuid])));
     }
 
     private function name(string $uuid): string

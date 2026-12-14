@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Admin\StatsController;
 use App\Http\Controllers\PageController;
+use App\Http\Middleware\RequireStatsAccess;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -37,3 +39,17 @@ Route::get('/community', [PageController::class, 'community'])->name('community'
 
 Route::get('/impressum', [PageController::class, 'impressum'])->name('impressum');
 Route::get('/datenschutz', [PageController::class, 'datenschutz'])->name('datenschutz');
+
+/**
+ * Interner Bereich. Vorläufig nur über einen Zugangscode aus .env geschützt,
+ * bis es eine Anmeldung mit Rollen gibt.
+ */
+Route::prefix('admin/statistiken')->group(function () {
+    Route::get('/', [StatsController::class, 'show'])
+        ->middleware(RequireStatsAccess::class)
+        ->name('admin.statistiken');
+    Route::get('/zugang', [StatsController::class, 'accessForm'])->name('admin.statistiken.zugang');
+    Route::post('/zugang', [StatsController::class, 'access'])
+        ->middleware('throttle:5,1')
+        ->name('admin.statistiken.zugang.pruefen');
+});
