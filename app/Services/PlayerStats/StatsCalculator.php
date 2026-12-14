@@ -34,6 +34,17 @@ final class StatsCalculator
     /** @var array<string, string> */
     private array $names;
 
+    /** @var list<array{start: DateTimeImmutable, end: DateTimeImmutable|null, end_reason: string|null}> */
+    private array $runs = [];
+
+    /** @param  list<array{start: DateTimeImmutable, end: DateTimeImmutable|null, end_reason: string|null}>  $runs */
+    public function withRuns(array $runs): self
+    {
+        $this->runs = $runs;
+
+        return $this;
+    }
+
     /**
      * @param  list<PlaySession>  $sessions
      * @param  array<string, string>  $names  Name je UUID
@@ -87,6 +98,7 @@ final class StatsCalculator
             'top_hour_per_week' => $this->topHourPerWeek(),
             'end_reasons' => $this->endReasons(),
             'players_by' => $this->playersBy(),
+            'uptime' => $this->uptime(),
         ];
     }
 
@@ -411,6 +423,98 @@ final class StatsCalculator
         }
 
         return $out;
+    }
+
+    /**
+     * Laufzeit des Servers. Zwischen zwei Läufen ist der Server aus, nach
+     * einem sauberen Stopp sicher, nach einem Lauf ohne Stopp-Zeile ist das
+     * nicht sicher: Es kann ein Absturz sein oder eine verlorene Logdatei.
+     *
+     * @return array<string, mixed>
+     */
+    private function uptime(): array
+    {
+        if ($this->runs === []) {
+            return [];
+        }
+
+        $length = $this->toMinute - $this->fromMinute;
+        $state = array_fill(0, $length, 'unknown');
+        $span = function (DateTimeImmutable $a, DateTimeImmutable $b) use ($length): array {
+            return [
+                max(0, min($length, intdiv($a->getTimestamp(), 60) - $this->fromMinute)),
+                max(0, min($length, intdiv($b->getTimestamp(), 60) - $this->fromMinute)),
+            ];
+        };
+
+        $restarts = [];
+        $crashes = [];
+        $downtimes = [];
+        $longest = null;
+        foreach ($this->runs as $i => $run) {
+            $end = $run['end'] ?? $this->to;
+            [$a, $b] = $span($run['start'], $end);
+            for ($m = $a; $m < $b; $m++) {
+                $state[$m] = 'up';
+            }
+            $sec = $end->getTimestamp() - $run['start']->getTimestamp();
+            if ($longest === null || $sec > $longest['seconds']) {
+                $longest = ['start' => $this->local($run['start']), 'end' => $this->local($end), 'seconds' => $sec];
+            }
+
+            $next = $this->runs[$i + 1] ?? null;
+            if ($run['end'] === null || $next === null) {
+                continue;
+            }
+            $day = $this->local($next['start']);
+            $gap = $next['start']->getTimestamp() - $run['end']->getTimestamp();
+            if ($run['end_reason'] === PlaySession::END_STOP) {
+                [$x, $y] = $span($run['end'], $next['start']);
+                for ($m = $x; $m < $y; $m++) {
+                    $state[$m] = 'down';
+                }
+                $restarts[] = substr($day, 0, 10);
+                if ($gap > 600) {
+                    $downtimes[] = ['from' => $this->local($run['end']), 'to' => $day, 'seconds' => $gap, 'kind' => 'stop'];
+                }
+            } else {
+                $crashes[] = substr($day, 0, 10);
+                $downtimes[] = ['from' => $this->local($run['end']), 'to' => $day, 'seconds' => $gap, 'kind' => 'unclear'];
+            }
+        }
+
+        $perDay = [];
+        foreach ($state as $m => $s) {
+            $d = $this->hours[intdiv($m, 60)]['date'];
+            $perDay[$d][$s] = ($perDay[$d][$s] ?? 0) + 1;
+        }
+        $days = [];
+        foreach ($perDay as $d => $c) {
+            $days[$d] = [
+                'up' => $c['up'] ?? 0,
+                'down' => $c['down'] ?? 0,
+                'unknown' => $c['unknown'] ?? 0,
+                'restarts' => count(array_keys($restarts, $d, true)),
+                'crashes' => count(array_keys($crashes, $d, true)),
+            ];
+        }
+
+        $counts = array_count_values($state);
+        $known = ($counts['up'] ?? 0) + ($counts['down'] ?? 0);
+
+        return [
+            'percent' => $known === 0 ? null : round(100 * ($counts['up'] ?? 0) / $known, 2),
+            'up_minutes' => $counts['up'] ?? 0,
+            'down_minutes' => $counts['down'] ?? 0,
+            'unknown_minutes' => $counts['unknown'] ?? 0,
+            'starts' => count($this->runs),
+            'restarts' => count($restarts),
+            'unclear_ends' => count($crashes),
+            'longest_run' => $longest,
+            'running_since' => end($this->runs)['end'] === null ? $this->local(end($this->runs)['start']) : null,
+            'days' => $days,
+            'downtimes' => $downtimes,
+        ];
     }
 
     /** @return array<string, int> */

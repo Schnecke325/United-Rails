@@ -36,11 +36,23 @@ final class SessionBuilder
 
     private ?DateTimeImmutable $lastSeen = null;
 
+    /** @var list<array{start: DateTimeImmutable, end: DateTimeImmutable|null, end_reason: string|null}> Laufzeiten des Servers */
+    private array $runs = [];
+
+    private ?int $openRun = null;
+
     /** Beitritte, deren Name keiner UUID zugeordnet werden konnte. */
     public int $unmatchedJoins = 0;
 
     public function add(ParsedLog $log): void
     {
+        // Datei ohne Startzeile, etwa nach dem Wechsel um Mitternacht: Der
+        // Server lief schon und läuft weiter.
+        $startsServer = ($log->events[0] ?? null)?->type === LogEvent::SERVER_START;
+        if ($this->openRun === null && $log->firstTime !== null && ! $startsServer) {
+            $this->openRun($log->firstTime);
+        }
+
         foreach ($log->events as $event) {
             $this->apply($event);
         }
@@ -65,6 +77,29 @@ final class SessionBuilder
         return $this->nameByUuid;
     }
 
+    /** @return list<array{start: DateTimeImmutable, end: DateTimeImmutable|null, end_reason: string|null}> */
+    public function runs(): array
+    {
+        return $this->runs;
+    }
+
+    private function openRun(DateTimeImmutable $at): void
+    {
+        $this->runs[] = ['start' => $at, 'end' => null, 'end_reason' => null];
+        $this->openRun = array_key_last($this->runs);
+    }
+
+    private function closeRun(DateTimeImmutable $at, string $reason): void
+    {
+        if ($this->openRun === null) {
+            return;
+        }
+        $run = &$this->runs[$this->openRun];
+        $run['end'] = $at < $run['start'] ? $run['start'] : $at;
+        $run['end_reason'] = $reason;
+        $this->openRun = null;
+    }
+
     public function lastSeen(): ?DateTimeImmutable
     {
         return $this->lastSeen;
@@ -76,10 +111,13 @@ final class SessionBuilder
             case LogEvent::SERVER_START:
                 // Lief noch jemand, gab es kein sauberes Stoppen.
                 $this->closeAll($this->lastSeen ?? $event->time, PlaySession::END_CRASH);
+                $this->closeRun($this->lastSeen ?? $event->time, PlaySession::END_CRASH);
+                $this->openRun($event->time);
                 break;
 
             case LogEvent::SERVER_STOP:
                 $this->closeAll($event->time, PlaySession::END_STOP);
+                $this->closeRun($event->time, PlaySession::END_STOP);
                 break;
 
             case LogEvent::PLAYER_UUID:
