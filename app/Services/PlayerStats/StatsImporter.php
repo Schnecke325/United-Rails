@@ -22,6 +22,7 @@ use Throwable;
  *  3. Sitzungen und Serverläufe aus allen gespeicherten Ereignissen neu
  *     berechnen und abgleichen.
  *  4. usercache.json für Namen, geänderte Statistikdateien für Werte.
+ *  5. Dateien der Server-Mod (AFK- und Mitfahrzeit), falls es sie gibt.
  */
 final class StatsImporter
 {
@@ -42,6 +43,7 @@ final class StatsImporter
         private readonly string $logsDirectory,
         private readonly string $worldDirectory,
         private readonly string $usercacheFile,
+        private readonly string $modDirectory = '/unitedrails-stats',
     ) {}
 
     /** @return list<string> Meldungen für die Ausgabe auf der Konsole */
@@ -53,6 +55,7 @@ final class StatsImporter
         $this->rebuild();
         $this->importUserCache();
         $this->importStatsFiles();
+        $this->importModData();
 
         Cache::forget(StatsReport::CACHE_KEY);
 
@@ -303,6 +306,152 @@ final class StatsImporter
         }
 
         $this->messages[] = "Statistikdateien: {$updated} aktualisiert.";
+    }
+
+    /**
+     * Sitzungen aus der Server-Mod. Fertige Tagesdateien werden einmal gelesen,
+     * die des laufenden Tags und online.json bei jedem Lauf.
+     */
+    private function importModData(): void
+    {
+        $directory = rtrim($this->modDirectory, '/');
+        try {
+            $files = $this->files->list($directory);
+        } catch (Throwable) {
+            $files = [];
+        }
+        if ($files === []) {
+            $this->messages[] = 'Server-Mod: keine Daten gefunden.';
+
+            return;
+        }
+
+        $known = $this->db->table('imported_mod_files')->pluck('size', 'filename');
+        $parser = new ModSessionParser;
+        $rows = 0;
+        foreach ($files as $file) {
+            if (! preg_match('/^sessions-\d{4}-\d{2}-\d{2}\.jsonl$/', $file->name)) {
+                continue;
+            }
+            if (isset($known[$file->name]) && (int) $known[$file->name] === $file->size) {
+                continue;
+            }
+            try {
+                $sessions = $parser->parseLines($this->files->read($directory.'/'.$file->name));
+            } catch (Throwable $e) {
+                $this->messages[] = "Übersprungen: {$file->name} ({$e->getMessage()})";
+
+                continue;
+            }
+            $this->storeModSessions($sessions, overwrite: true);
+            $this->db->table('imported_mod_files')->upsert(
+                [['filename' => $file->name, 'size' => $file->size, 'created_at' => now(), 'updated_at' => now()]],
+                ['filename'],
+                ['size', 'updated_at'],
+            );
+            $rows += count($sessions);
+        }
+
+        // Laufende Sitzungen. Was nicht mehr in online.json steht, ist entweder
+        // inzwischen fertig (dann oben überschrieben) oder veraltet.
+        $online = [];
+        if (collect($files)->contains(fn (RemoteFile $f) => $f->name === 'online.json')) {
+            try {
+                $online = $parser->parseOnline($this->files->read($directory.'/online.json'));
+            } catch (Throwable) {
+                $online = [];
+            }
+        }
+        $this->db->table('mod_sessions')->where('end_reason', 'open')->delete();
+        $this->storeModSessions($online, overwrite: false);
+
+        $this->applyAfkToPlaySessions();
+        $this->storeModTotals();
+
+        $this->messages[] = "Server-Mod: {$rows} Sitzungen neu, ".count($online).' gerade online.';
+    }
+
+    /** @param  list<array<string, mixed>>  $sessions */
+    private function storeModSessions(array $sessions, bool $overwrite): void
+    {
+        $now = now();
+        foreach ($sessions as $s) {
+            $name = $s['name'];
+            unset($s['name']);
+            $s['created_at'] = $now;
+            $s['updated_at'] = $now;
+            $this->upsertPlayer($s['player_uuid'], $name, null, null);
+            if ($overwrite) {
+                $this->db->table('mod_sessions')->upsert([$s], ['player_uuid', 'started_at'], [
+                    'ended_at', 'end_reason', 'active_seconds', 'afk_seconds', 'ride_active_seconds', 'ride_afk_seconds', 'updated_at',
+                ]);
+            } else {
+                $this->db->table('mod_sessions')->insertOrIgnore([$s]);
+            }
+        }
+    }
+
+    /**
+     * Überträgt die AFK-Zeit auf die passende Sitzung aus den Logs: gleicher
+     * Spieler, Beginn höchstens zwei Minuten auseinander.
+     */
+    private function applyAfkToPlaySessions(): void
+    {
+        $utc = new DateTimeZone('UTC');
+        $since = (new DateTimeImmutable('now', $utc))->modify('-3 days');
+        $targets = $this->db->table('play_sessions')
+            ->where(fn ($q) => $q->whereNull('afk_seconds')->orWhereNull('ended_at')->orWhere('started_at', '>=', $since))
+            ->get(['id', 'player_uuid', 'started_at']);
+        if ($targets->isEmpty()) {
+            return;
+        }
+
+        $mod = [];
+        $rows = $this->db->table('mod_sessions')
+            ->whereIn('player_uuid', $targets->pluck('player_uuid')->unique()->all())
+            ->get(['player_uuid', 'started_at', 'afk_seconds']);
+        foreach ($rows as $row) {
+            $mod[$row->player_uuid][] = [(new DateTimeImmutable((string) $row->started_at, $utc))->getTimestamp(), (int) $row->afk_seconds];
+        }
+
+        foreach ($targets as $t) {
+            $start = (new DateTimeImmutable((string) $t->started_at, $utc))->getTimestamp();
+            $best = null;
+            foreach ($mod[$t->player_uuid] ?? [] as [$modStart, $afk]) {
+                $gap = abs($modStart - $start);
+                if ($gap <= 120 && ($best === null || $gap < $best[0])) {
+                    $best = [$gap, $afk];
+                }
+            }
+            if ($best !== null) {
+                $this->db->table('play_sessions')->where('id', $t->id)->update(['afk_seconds' => $best[1]]);
+            }
+        }
+    }
+
+    /** Summen je Spieler über alle Mod-Sitzungen, als Quelle "mod" in player_stats. */
+    private function storeModTotals(): void
+    {
+        $now = now();
+        $totals = $this->db->table('mod_sessions')
+            ->groupBy('player_uuid')
+            ->selectRaw('player_uuid, sum(active_seconds) as active_seconds, sum(afk_seconds) as afk_seconds, sum(ride_active_seconds) as ride_active_seconds, sum(ride_afk_seconds) as ride_afk_seconds, max(ended_at) as recorded_at')
+            ->get();
+        foreach ($totals as $t) {
+            $rows = [];
+            foreach (['active_seconds', 'afk_seconds', 'ride_active_seconds', 'ride_afk_seconds'] as $key) {
+                $rows[] = [
+                    'player_uuid' => $t->player_uuid,
+                    'source' => 'mod',
+                    'key' => $key,
+                    'value' => (int) $t->{$key},
+                    'recorded_at' => $t->recorded_at,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+            $this->db->table('player_stats')->upsert($rows, ['player_uuid', 'source', 'key'], ['value', 'recorded_at', 'updated_at']);
+        }
     }
 
     private function upsertPlayer(string $uuid, ?string $name, ?DateTimeImmutable $first, ?DateTimeImmutable $last): void
