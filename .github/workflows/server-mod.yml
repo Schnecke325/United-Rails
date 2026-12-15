@@ -1,0 +1,42 @@
+name: Server-Mod
+
+# Baut die Statistik-Mod für den Minecraft-Server (NeoForge 1.21.1).
+# Die fertige JAR liegt danach unter "Artifacts" des jeweiligen Laufs.
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'server-mod/**'
+      - '.github/workflows/server-mod.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Mod bauen
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server-mod
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Java 21 einrichten
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Gradle einrichten
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Bauen
+        run: ./gradlew build --stacktrace
+
+      - name: JAR bereitstellen
+        uses: actions/upload-artifact@v4
+        with:
+          name: unitedrails-stats
+          path: server-mod/build/libs/unitedrails-stats-*.jar
+          if-no-files-found: error
