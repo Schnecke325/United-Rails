@@ -20,6 +20,39 @@ import {
 
 Chart.register(LineController, LineElement, PointElement, BarController, BarElement, CategoryScale, LinearScale, Filler, Legend, Tooltip);
 
+/**
+ * Schnitt als gestrichelte Linie quer über das Diagramm, mit Beschriftung am
+ * rechten Rand. Einstellung je Diagramm: plugins.avgLine = { value, label, color }.
+ */
+const mean = (values) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0);
+Chart.register({
+    id: 'avgLine',
+    afterDatasetsDraw(chart, _args, opts) {
+        if (!opts || typeof opts.value !== 'number' || !Number.isFinite(opts.value)) return;
+        const { ctx, chartArea: area, scales } = chart;
+        const y = scales.y.getPixelForValue(opts.value);
+        if (y < area.top || y > area.bottom) return;
+        ctx.save();
+        ctx.strokeStyle = opts.color;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(area.left, y);
+        ctx.lineTo(area.right, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = '600 12px ' + (Chart.defaults.font.family || 'sans-serif');
+        const w = ctx.measureText(opts.label).width;
+        const x = area.right - w - 8;
+        const ty = y - 6 < area.top + 12 ? y + 16 : y - 6;
+        ctx.fillStyle = opts.background;
+        ctx.fillRect(x - 4, ty - 12, w + 8, 16);
+        ctx.fillStyle = opts.color;
+        ctx.fillText(opts.label, x, ty);
+        ctx.restore();
+    },
+});
+
 const source = document.getElementById('stats-data');
 
 if (source) {
@@ -88,6 +121,8 @@ if (source) {
         y: { beginAtZero: true, grid: { color: C.line }, ticks: { precision: 0 }, title: yTitle ? { display: true, text: yTitle } : undefined },
     });
 
+    const avgLine = (value, label) => ({ value, label: label(value), color: C.ink, background: 'rgba(255,255,255,0.85)' });
+
     // Kennzahlen oben
     const days = Object.keys(R.average_online.day);
     const allAvg = days.reduce((a, d) => a + R.average_online.day[d], 0) / Math.max(days.length, 1);
@@ -111,6 +146,7 @@ if (source) {
             interaction: { mode: 'index', intersect: false },
             scales: axes(),
             plugins: {
+                avgLine: avgLine(mean(R.hour_curve), (v) => 'Ø ' + nf(v, 2) + ' Spieler'),
                 legend: { display: false },
                 tooltip: {
                     enabled: false,
@@ -144,14 +180,16 @@ if (source) {
     heat.addEventListener('mouseleave', hide);
 
     // Säulen je Tag
-    const dayBars = (el, data, fmt) => {
+    const dayBars = (el, data, fmt, avgFmt) => {
         const keys = Object.keys(data);
+        const values = keys.map((k) => data[k]);
         new Chart(el, {
             type: 'bar',
             data: { labels: keys.map(dmy), datasets: [{ data: keys.map((k) => data[k]), backgroundColor: C.accent, hoverBackgroundColor: C.ink, borderRadius: 3, maxBarThickness: 28 }] },
             options: {
                 scales: axes(),
                 plugins: {
+                    avgLine: avgLine(mean(values), avgFmt),
                     legend: { display: false },
                     tooltip: {
                         enabled: false,
@@ -161,8 +199,8 @@ if (source) {
             },
         });
     };
-    dayBars($('dayavg'), R.average_online.day, (v) => nf(v, 2) + ' im Schnitt');
-    dayBars($('daydist'), R.distinct_players.day, (v) => v + ' Spieler');
+    dayBars($('dayavg'), R.average_online.day, (v) => nf(v, 2) + ' im Schnitt', (v) => 'Ø ' + nf(v, 2) + ' je Tag');
+    dayBars($('daydist'), R.distinct_players.day, (v) => v + ' Spieler', (v) => 'Ø ' + nf(v, 1) + ' Spieler je Tag');
 
     // Wochen und Monate
     $('weeks').innerHTML = Object.keys(R.average_online.week).map((w) => {
@@ -174,11 +212,15 @@ if (source) {
         .map((m) => `${monthLabel(m)}: Ø ${nf(R.average_online.month[m], 2)} online, ${R.distinct_players.month[m] ?? 0} Spieler.`).join(' ');
 
     // Balkenlisten
-    const bars = (el, rows, fmt) => {
-        const mx = Math.max(...rows.map((r) => r.v), 1);
-        el.innerHTML = rows.map((r) => `<div class="st-bar"><span class="n" title="${esc(r.n)}">${esc(r.n)}</span>` +
-            `<span class="t"><i style="width:${((100 * r.v) / mx).toFixed(1)}%"></i></span><span class="v">${fmt(r.v)}</span></div>`).join('') ||
-            '<p class="text-sm text-fg-muted">Keine Daten.</p>';
+    // Balkenliste. avg: Schnitt über alle Spieler der Liste, auch die nicht
+    // gezeigten; erscheint als senkrechte gestrichelte Linie in jedem Balken.
+    const bars = (el, rows, fmt, avg = null, avgOf = '') => {
+        const mx = Math.max(...rows.map((r) => r.v), avg ?? 0, 1);
+        const mark = avg === null ? '' : `<b class="avg" style="left:${((100 * avg) / mx).toFixed(1)}%"></b>`;
+        el.innerHTML = (rows.map((r) => `<div class="st-bar"><span class="n" title="${esc(r.n)}">${esc(r.n)}</span>` +
+            `<span class="t"><i style="width:${((100 * r.v) / mx).toFixed(1)}%"></i>${mark}</span><span class="v">${fmt(r.v)}</span></div>`).join('') ||
+            '<p class="text-sm text-fg-muted">Keine Daten.</p>') +
+            (avg === null || !rows.length ? '' : `<p class="st-avg-note"><span></span>Schnitt ${esc(avgOf)}: ${fmt(avg)}</p>`);
     };
     const tabs = (el, items, onPick) => {
         el.innerHTML = items.map(([k, l]) => `<button type="button" data-k="${esc(k)}">${esc(l)}</button>`).join('');
@@ -198,9 +240,11 @@ if (source) {
         .concat(Object.keys(R.playtime.week).reverse().slice(0, 8).map((w) => ['w:' + w, weekLabel(w)]));
     tabs($('ptabs'), periods, (k) => {
         const list = k === 'total' ? R.playtime.total : k[0] === 'm' ? R.playtime.month[k.slice(2)] : R.playtime.week[k.slice(2)];
-        bars($('playtime'), (list || []).slice(0, 12).map((r) => ({ n: r.name, v: r.seconds })), hrs);
+        const all = list || [];
+        bars($('playtime'), all.slice(0, 12).map((r) => ({ n: r.name, v: r.seconds })), hrs, mean(all.map((r) => r.seconds)), `aller ${all.length} Spieler`);
     });
-    bars($('active'), R.active_days.slice(0, 12).map((r) => ({ n: r.name, v: r.days })), (v) => v + ' Tage');
+    bars($('active'), R.active_days.slice(0, 12).map((r) => ({ n: r.name, v: r.days })), (v) => nf(v, Number.isInteger(v) ? 0 : 1) + ' Tage',
+        mean(R.active_days.map((r) => r.days)), `aller ${R.active_days.length} Spieler`);
 
     $('longest').innerHTML = R.longest_sessions.map((s) => `<tr><td>${esc(s.name)}</td><td>${wdOf(s.start)}, ${dmy(s.start)}</td>` +
         `<td class="num">${hm(s.seconds)}</td><td>${reasons[s.end_reason || 'online']}</td></tr>`).join('');
@@ -226,6 +270,7 @@ if (source) {
             options: {
                 scales: { x: { stacked: true, grid: { display: false }, ticks: { maxRotation: 0 } }, y: { stacked: true, max: 24, grid: { color: C.line }, ticks: { stepSize: 6, callback: (v) => v + ' h' } } },
                 plugins: {
+                    avgLine: avgLine(mean(uk.map((d) => U.days[d].up / 60)), (v) => 'Ø ' + nf(v, 1) + ' h läuft'),
                     legend: { display: true, position: 'bottom', labels: { boxWidth: 12, boxHeight: 12 } },
                     tooltip: {
                         enabled: false,
@@ -257,8 +302,8 @@ if (source) {
     if (metrics.length) {
         tabs($('stabs'), metrics.map(([k, l]) => [k, l]), (k) => {
             const fmt = metrics.find((m) => m[0] === k)[2];
-            const rows = R.stats_files.map((s) => ({ n: s.name || s.uuid.slice(0, 8), v: s[k] || 0 })).filter((r) => r.v > 0).sort((a, b) => b.v - a.v).slice(0, 15);
-            bars($('statbars'), rows, fmt);
+            const all = R.stats_files.map((s) => ({ n: s.name || s.uuid.slice(0, 8), v: s[k] || 0 })).filter((r) => r.v > 0).sort((a, b) => b.v - a.v);
+            bars($('statbars'), all.slice(0, 15), fmt, mean(all.map((r) => r.v)), `aller ${all.length} Spieler mit Wert`);
         });
     }
 

@@ -42,7 +42,10 @@
   .st-bars { display: grid; gap: 6px; }
   .st-bar { display: grid; grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: var(--fs-sm); }
   .st-bar .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .st-bar .t { height: 14px; background: var(--surface-1); border-radius: 2px; overflow: hidden; }
+  .st-bar .t { position: relative; height: 14px; background: var(--surface-1); border-radius: 2px; overflow: hidden; }
+  .st-bar .t .avg { position: absolute; top: -2px; bottom: -2px; width: 0; border-left: 2px dashed var(--fg-primary); transform: translateX(-1px); }
+  .st-avg-note { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: var(--fs-xs); color: var(--fg-muted); }
+  .st-avg-note span { display: inline-block; width: 0; height: 14px; border-left: 2px dashed var(--fg-primary); }
   .st-bar .t i { display: block; height: 100%; background: var(--accent); border-radius: 0 3px 3px 0; }
   .st-bar .v { font: 500 var(--fs-sm) var(--font-mono); color: var(--fg-secondary); text-align: end; min-width: 4.5em; }
 
