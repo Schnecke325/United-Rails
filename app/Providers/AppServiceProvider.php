@@ -34,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
             (string) config('stats.logs_directory'),
             (string) config('stats.world_directory'),
             (string) config('stats.usercache_file'),
+            (string) config('stats.mod_directory'),
         ));
 
         $this->app->bind(StatsReport::class, fn () => new StatsReport(

@@ -91,6 +91,47 @@ final class PlayerStatsTest extends TestCase
         $this->assertSame(42, (int) DB::table('play_sessions')->where('player_uuid', S::ALEX)->value('afk_seconds'));
     }
 
+    public function test_mod_data_fills_afk_and_totals(): void
+    {
+        $this->server->modSessions('2026-12-01', [
+            S::modSession(S::ALEX, 'Alex_1', '2026-12-01T18:00:01Z', '2026-12-01T20:00:00Z', 5400, 1800, 600, 900, 'stop'),
+            '{"kaputt',
+        ]);
+        $this->server->modOnline([
+            S::modSession(S::BEA, 'Bea', '2026-12-02T10:05:00Z', '2026-12-02T10:30:00Z', 1440, 60),
+        ]);
+        $this->import();
+        $this->import();
+
+        $this->assertSame(2, DB::table('mod_sessions')->count());
+        $this->assertSame(1800, (int) DB::table('play_sessions')->where('player_uuid', S::ALEX)->value('afk_seconds'));
+        $this->assertSame(60, (int) DB::table('play_sessions')->where('player_uuid', S::BEA)->whereNull('ended_at')->value('afk_seconds'));
+        $this->assertNull(DB::table('play_sessions')->where('player_uuid', S::BEA)->whereNotNull('ended_at')->value('afk_seconds'));
+        $this->assertSame(900, (int) DB::table('player_stats')->where(['player_uuid' => S::ALEX, 'source' => 'mod', 'key' => 'ride_afk_seconds'])->value('value'));
+
+        // Bea meldet sich ab: fertige Zeile kommt dazu, online.json ist leer.
+        $this->server->modSessions('2026-12-02', [
+            S::modSession(S::BEA, 'Bea', '2026-12-02T10:05:00Z', '2026-12-02T11:05:00Z', 3000, 600),
+        ]);
+        $this->server->modOnline([]);
+        $this->import();
+
+        $this->assertSame(0, DB::table('mod_sessions')->where('end_reason', 'open')->count());
+        $this->assertSame(600, (int) DB::table('mod_sessions')->where('player_uuid', S::BEA)->value('afk_seconds'));
+
+        $mod = app(StatsReport::class)->build()['mod'];
+        $this->assertSame(1800 + 600, $mod['total']['afk_seconds']);
+        $this->assertSame('Alex_1', $mod['players'][0]['name']);
+    }
+
+    public function test_import_without_mod_folder_still_works(): void
+    {
+        $this->import();
+
+        $this->assertSame(0, DB::table('mod_sessions')->count());
+        $this->assertNull(app(StatsReport::class)->build()['mod']);
+    }
+
     public function test_hide_command_removes_name_from_rankings(): void
     {
         $this->import();
@@ -146,7 +187,8 @@ final class PlayerStatsTest extends TestCase
             ->assertOk()
             ->assertSee('Spielerstatistik')
             ->assertSee('stats-data', false)
-            ->assertSee('noindex', false);
+            ->assertSee('noindex', false)
+            ->assertSee('Noch keine Daten von der Server-Mod');
 
         // Ein neuer Code sperrt bestehende Sitzungen aus.
         config(['stats.access_code' => 'neu-456']);

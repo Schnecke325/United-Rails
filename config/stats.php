@@ -24,6 +24,8 @@ return [
     'logs_directory' => env('STATS_LOGS_DIRECTORY', '/logs'),
     'world_directory' => env('STATS_WORLD_DIRECTORY', '/cur-s7'),
     'usercache_file' => env('STATS_USERCACHE_FILE', '/usercache.json'),
+    // Hierhin schreibt die Server-Mod (server-mod/ im Repository).
+    'mod_directory' => env('STATS_MOD_DIRECTORY', '/unitedrails-stats'),
 
     // Zeitzone, in der der Server ins Log schreibt. Beim Hoster ist das UTC.
     'log_timezone' => env('STATS_LOG_TIMEZONE', 'UTC'),

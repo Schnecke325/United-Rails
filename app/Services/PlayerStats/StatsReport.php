@@ -79,6 +79,7 @@ final class StatsReport
             ->report();
 
         $report['stats_files'] = $this->statsValues($names, $hidden);
+        $report['mod'] = $this->modValues($from, $names, $hidden);
         $report['meta'] = [
             'files' => $this->db->table('imported_logs')->count(),
             'sessions' => count($sessions),
@@ -86,6 +87,48 @@ final class StatsReport
         ];
 
         return $report;
+    }
+
+    /**
+     * Aktive Zeit, AFK-Zeit und Mitfahrzeit aus der Server-Mod im Zeitraum.
+     * null, solange die Mod noch nichts geliefert hat.
+     *
+     * @param  array<string, string>  $names
+     * @param  list<string>  $hidden
+     * @return array<string, mixed>|null
+     */
+    private function modValues(DateTimeImmutable $from, array $names, array $hidden): ?array
+    {
+        $since = $this->db->table('mod_sessions')->min('started_at');
+        if ($since === null) {
+            return null;
+        }
+
+        $keys = ['active_seconds', 'afk_seconds', 'ride_active_seconds', 'ride_afk_seconds'];
+        $rows = $this->db->table('mod_sessions')
+            ->where('ended_at', '>=', $from)
+            ->groupBy('player_uuid')
+            ->selectRaw('player_uuid, count(*) as sessions, '.implode(', ', array_map(fn ($k) => "sum({$k}) as {$k}", $keys)))
+            ->get();
+
+        $total = array_fill_keys($keys, 0);
+        $players = [];
+        foreach ($rows as $row) {
+            $values = [];
+            foreach ($keys as $key) {
+                $values[$key] = (int) $row->{$key};
+                $total[$key] += $values[$key];
+            }
+            if (in_array($row->player_uuid, $hidden, true)) {
+                continue;
+            }
+            $players[] = ['uuid' => $row->player_uuid, 'name' => $names[$row->player_uuid] ?? '', 'sessions' => (int) $row->sessions] + $values;
+        }
+        usort($players, fn ($a, $b) => $b['active_seconds'] <=> $a['active_seconds']);
+
+        $local = (new DateTimeImmutable((string) $since, new DateTimeZone('UTC')))->setTimezone(new DateTimeZone($this->timezone));
+
+        return ['since' => $local->format('d.m.Y'), 'total' => $total, 'players' => $players];
     }
 
     /**

@@ -91,6 +91,34 @@ final class FakeServer
         file_put_contents($this->root.'/usercache.json', json_encode($rows));
     }
 
+    /**
+     * Dateien der Server-Mod.
+     *
+     * @param  list<array<string, mixed>|string>  $lines  Arrays werden zu JSON, Strings bleiben roh.
+     */
+    public function modSessions(string $day, array $lines): void
+    {
+        @mkdir($this->root.'/unitedrails-stats');
+        $text = implode("\n", array_map(fn ($l) => is_string($l) ? $l : json_encode($l), $lines))."\n";
+        file_put_contents($this->root."/unitedrails-stats/sessions-{$day}.jsonl", $text);
+    }
+
+    /** @param  list<array<string, mixed>>  $sessions */
+    public function modOnline(array $sessions): void
+    {
+        @mkdir($this->root.'/unitedrails-stats');
+        file_put_contents($this->root.'/unitedrails-stats/online.json', json_encode(['v' => 1, 'sessions' => $sessions]));
+    }
+
+    /** @return array<string, mixed> */
+    public static function modSession(string $uuid, string $name, string $start, string $end, int $active, int $afk, int $rideActive = 0, int $rideAfk = 0, string $reason = 'logout'): array
+    {
+        return [
+            'v' => 1, 'uuid' => $uuid, 'name' => $name, 'start' => $start, 'end' => $end, 'end_reason' => $reason,
+            'active_s' => $active, 'afk_s' => $afk, 'ride_active_s' => $rideActive, 'ride_afk_s' => $rideAfk,
+        ];
+    }
+
     public function remove(string $relative): void
     {
         @unlink($this->root.'/'.$relative);

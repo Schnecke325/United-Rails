@@ -35,7 +35,7 @@
             <div class="ur-container py-6">
                 <div class="st-kpis" data-stat="kpis"></div>
                 <p class="mt-3 text-sm text-fg-muted">
-                    Wer im Spiel AFK steht, zählt als online. Die Logs sagen nur, wann jemand auf dem Server ist, nicht ob er spielt.
+                    Wer im Spiel AFK steht, zählt hier als online. Die Logs sagen nur, wann jemand auf dem Server ist, nicht ob er spielt. Wie viel davon AFK war, misst die Server-Mod, siehe <a href="#afk" class="underline">Aktiv und AFK</a>.
                 </p>
             </div>
         </div>
@@ -45,6 +45,7 @@
                 <a href="#zeiten">Wann gespielt wird</a>
                 <a href="#zahlen">Spielerzahlen</a>
                 <a href="#ranglisten">Ranglisten</a>
+                <a href="#afk">Aktiv und AFK</a>
                 <a href="#laufzeit">Server-Laufzeit</a>
                 <a href="#statistikdateien">Statistikdateien</a>
             </div>
@@ -120,7 +121,55 @@
             </div>
         </x-ui.section>
 
-        <x-ui.section tone="raised" id="laufzeit">
+        @php
+            $mod = $report['mod'] ?? null;
+            // Wie hm() in stats.js, damit alle Tabellen gleich aussehen.
+            $hours = fn (int $s): string => intdiv($s, 3600).' h '.str_pad((string) intdiv($s % 3600, 60), 2, '0', STR_PAD_LEFT).' min';
+            $kpi = fn (int $s): string => $s >= 3600 ? number_format($s / 3600, 1, ',', '.').' h' : intdiv($s, 60).' min';
+            $share = fn (int $part, int $all): string => $all > 0 ? round(100 * $part / $all).' %' : '–';
+        @endphp
+        <x-ui.section tone="raised" id="afk">
+            <x-ui.section-heading title="Aktiv und AFK" description="Von der Server-Mod gemessen. AFK heißt: länger als ein paar Minuten keine Bewegung, kein Umsehen, keine Aktion. Die ganze Pause zählt dann als AFK. Mitgefahren heißt: sitzend in Zug, Lore oder auf einem Tier." />
+            @if ($mod === null)
+                <x-ui.placeholder title="Noch keine Daten von der Server-Mod" token="unitedrails-stats">
+                    Sobald die Mod auf dem Minecraft-Server läuft, erscheinen hier aktive Zeit, AFK-Zeit und Mitfahrzeit je Spieler.
+                </x-ui.placeholder>
+            @else
+                @php
+                    $t = $mod['total'];
+                    $all = $t['active_seconds'] + $t['afk_seconds'];
+                @endphp
+                <div class="st-kpis st-kpis-light mt-8">
+                    <div><b>{{ $kpi($t['active_seconds']) }}</b><span>aktiv</span></div>
+                    <div><b>{{ $kpi($t['afk_seconds']) }}</b><span>AFK</span></div>
+                    <div><b>{{ $share($t['afk_seconds'], $all) }}</b><span>der Zeit AFK</span></div>
+                    <div><b>{{ $kpi($t['ride_active_seconds'] + $t['ride_afk_seconds']) }}</b><span>mitgefahren</span></div>
+                </div>
+                <x-ui.card class="mt-6 p-5">
+                    <h3 class="st-h3">Je Spieler</h3>
+                    <div class="st-scroll">
+                        <table class="st-table st-stack">
+                            <thead><tr><th>Spieler</th><th class="num">Aktiv</th><th class="num">AFK</th><th class="num">AFK-Anteil</th><th class="num">Mitgefahren aktiv</th><th class="num">Mitgefahren AFK</th></tr></thead>
+                            <tbody>
+                                @foreach ($mod['players'] as $p)
+                                    <tr>
+                                        <td>{{ $p['name'] !== '' ? $p['name'] : 'Unbekannt' }}</td>
+                                        <td class="num">{{ $hours($p['active_seconds']) }}</td>
+                                        <td class="num">{{ $hours($p['afk_seconds']) }}</td>
+                                        <td class="num">{{ $share($p['afk_seconds'], $p['active_seconds'] + $p['afk_seconds']) }}</td>
+                                        <td class="num">{{ $hours($p['ride_active_seconds']) }}</td>
+                                        <td class="num">{{ $hours($p['ride_afk_seconds']) }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="mt-3 text-sm text-fg-muted">Die Mod misst seit {{ $mod['since'] }}. Ältere Sitzungen haben keine AFK-Werte.</p>
+                </x-ui.card>
+            @endif
+        </x-ui.section>
+
+        <x-ui.section tone="base" id="laufzeit">
             <x-ui.section-heading title="Server-Laufzeit" description="Aus den Start- und Stopp-Zeilen der Logs. Fehlt vor einem Neustart die Stopp-Zeile oder fehlt eine Logdatei, ist unklar, ob der Server lief. Diese Zeit zählt nicht in die Prozentangabe." />
             <div class="st-kpis st-kpis-light mt-8" data-stat="ukpis"></div>
             <x-ui.card class="mt-6 p-5">
@@ -138,7 +187,7 @@
             </x-ui.card>
         </x-ui.section>
 
-        <x-ui.section tone="base" id="statistikdateien">
+        <x-ui.section tone="raised" id="statistikdateien">
             <x-ui.section-heading title="Aus den Statistikdateien" description="Minecraft zählt diese Werte selbst, seit der Spieler die Welt zum ersten Mal betreten hat. Sie reichen also weiter zurück als die Logs." />
             <div class="st-tabs mt-8" data-stat="stabs" role="group" aria-label="Wert"></div>
             <x-ui.card class="p-5"><div class="st-bars" data-stat="statbars"></div></x-ui.card>
