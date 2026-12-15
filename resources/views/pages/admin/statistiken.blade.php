@@ -161,6 +161,20 @@
                                         <td class="num">{{ $hours($p['ride_afk_seconds']) }}</td>
                                     </tr>
                                 @endforeach
+                                @php
+                                    $n = max(count($mod['players']), 1);
+                                    $avg = fn (string $k): int => intdiv(array_sum(array_column($mod['players'], $k)), $n);
+                                @endphp
+                                @if (count($mod['players']) > 1)
+                                    <tr class="st-avg-row">
+                                        <td>Schnitt je Spieler ({{ count($mod['players']) }})</td>
+                                        <td class="num">{{ $hours($avg('active_seconds')) }}</td>
+                                        <td class="num">{{ $hours($avg('afk_seconds')) }}</td>
+                                        <td class="num">{{ $share($avg('afk_seconds'), $avg('active_seconds') + $avg('afk_seconds')) }}</td>
+                                        <td class="num">{{ $hours($avg('ride_active_seconds')) }}</td>
+                                        <td class="num">{{ $hours($avg('ride_afk_seconds')) }}</td>
+                                    </tr>
+                                @endif
                             </tbody>
                         </table>
                     </div>

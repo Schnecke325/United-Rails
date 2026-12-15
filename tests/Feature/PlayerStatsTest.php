@@ -122,6 +122,13 @@ final class PlayerStatsTest extends TestCase
         $mod = app(StatsReport::class)->build()['mod'];
         $this->assertSame(1800 + 600, $mod['total']['afk_seconds']);
         $this->assertSame('Alex_1', $mod['players'][0]['name']);
+
+        // Tabelle mit Schnitt-Zeile: aktiv (5400 + 3000) / 2, AFK (1800 + 600) / 2.
+        config(['stats.access_code' => 'x']);
+        $this->withSession([RequireStatsAccess::SESSION_KEY => RequireStatsAccess::fingerprint('x')])
+            ->get('/admin/statistiken')
+            ->assertOk()
+            ->assertSeeInOrder(['Schnitt je Spieler (2)', '1 h 10 min', '0 h 20 min', '22 %']);
     }
 
     public function test_import_without_mod_folder_still_works(): void
