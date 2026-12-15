@@ -15,6 +15,8 @@ jobs:
   build:
     name: Mod bauen
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: server-mod
@@ -40,3 +42,17 @@ jobs:
           name: unitedrails-stats
           path: server-mod/build/libs/unitedrails-stats-*.jar
           if-no-files-found: error
+
+      - name: JAR auf den Branch server-mod-jar legen
+        # Fester Ort zum Herunterladen, ohne Anmeldung bei den Artifacts.
+        run: |
+          JAR=$(ls build/libs/unitedrails-stats-*.jar | grep -v sources | head -1)
+          mkdir -p /tmp/out && cp "$JAR" /tmp/out/
+          cd /tmp/out
+          git init -q -b server-mod-jar
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          printf 'Gebaut aus %s (%s).\nHerunterladen: Datei anklicken, dann "Download raw file".\n' "${GITHUB_SHA::7}" "${GITHUB_REF_NAME}" > README.md
+          git add -A
+          git commit -q -m "Server-Mod aus ${GITHUB_SHA::7}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" server-mod-jar
