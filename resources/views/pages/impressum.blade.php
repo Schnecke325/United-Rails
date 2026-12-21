@@ -13,7 +13,12 @@
             </x-ui.placeholder>
 
             <x-ui.prose>
-                <h2>Kontakt</h2>
+                <h2>Verantwortlich für die Webseite</h2>
+                <p>
+                    E-Mail:
+                    <a href="mailto:{{ config('site.operator_email') }}">{{ config('site.operator_email') }}</a>
+                </p>
+                <h2>Allgemeiner Kontakt</h2>
                 <p>
                     E-Mail:
                     <a href="mailto:{{ config('site.contact_email') }}">{{ config('site.contact_email') }}</a>

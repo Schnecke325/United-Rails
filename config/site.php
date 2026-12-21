@@ -48,6 +48,9 @@ return [
     /** Öffentliche Kontaktadresse, steht im Impressum. */
     'contact_email' => 'kontakt@united-rails.de',
 
+    /** Adresse der verantwortlichen Person, steht ebenfalls im Impressum. */
+    'operator_email' => 'Schnecke325@united-rails.de',
+
     /** Die Serveradresse zum Verbinden. Kein Link, sondern Text zum Kopieren. */
     'server_address' => env('SERVER_URL'),
 
