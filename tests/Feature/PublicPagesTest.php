@@ -64,9 +64,12 @@ final class PublicPagesTest extends TestCase
         $this->get('/mitmachen/mitgliedschaft')->assertStatus(302)->assertRedirect('/mitmachen/builder');
     }
 
-    public function test_impressum_nennt_die_kontaktadresse(): void
+    public function test_impressum_nennt_die_kontaktadressen(): void
     {
-        $this->get('/impressum')->assertSee('mailto:kontakt@united-rails.de', escape: false);
+        $response = $this->get('/impressum');
+
+        $response->assertSee('mailto:kontakt@united-rails.de', escape: false);
+        $response->assertSee('mailto:Schnecke325@united-rails.de', escape: false);
     }
 
     public function test_unbekannte_adresse_zeigt_die_eigene_fehlerseite(): void
