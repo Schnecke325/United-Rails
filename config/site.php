@@ -45,6 +45,9 @@ return [
         'hoster' => 'Hoster',
     ],
 
+    /** Öffentliche Kontaktadresse, steht im Impressum. */
+    'contact_email' => 'kontakt@united-rails.de',
+
     /** Die Serveradresse zum Verbinden. Kein Link, sondern Text zum Kopieren. */
     'server_address' => env('SERVER_URL'),
 
