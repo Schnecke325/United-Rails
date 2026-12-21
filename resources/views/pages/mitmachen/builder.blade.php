@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Builder werden')
-@section('description', 'Bewirb dich als Builder bei United Rails e.V.')
+@section('description', 'Bewirb dich als Builder bei United Rails')
 
 @section('content')
     @php
@@ -25,9 +25,7 @@
     <x-ui.section tone="base">
         <div class="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-start">
             <x-ui.placeholder title="Bewerbungsformular">
-                Das Formular wird angeschlossen, sobald Datenbank und Dateiablage stehen. Es
-                enthält außerdem die Ankreuzoption für Interesse an einer Mitgliedschaft im
-                United Rails e.V.
+                Das Formular wird angeschlossen, sobald Datenbank und Dateiablage stehen.
             </x-ui.placeholder>
 
             <x-ui.card>

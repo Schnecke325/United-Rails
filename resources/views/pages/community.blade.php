@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Community')
-@section('description', 'Discord und YouTube von United Rails e.V.')
+@section('description', 'Discord und YouTube von United Rails')
 
 @section('content')
     @php

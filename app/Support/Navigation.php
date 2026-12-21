@@ -111,28 +111,13 @@ final class Navigation
                 'label' => 'Über uns',
                 'href' => route('ueber-uns'),
                 'items' => [
-                    ['label' => 'Verein und Projekt', 'href' => route('ueber-uns')],
+                    ['label' => 'Projekt und Community', 'href' => route('ueber-uns')],
                     ['label' => 'Team', 'href' => route('ueber-uns.team')],
                 ],
             ],
             ['label' => 'Community', 'href' => route('community'), 'items' => $community],
             ['label' => 'Downloads', 'href' => route('downloads'), 'items' => $downloads],
-            [
-                'label' => 'Mitmachen',
-                'href' => route('mitmachen.builder'),
-                'items' => [
-                    [
-                        'label' => 'Builder werden',
-                        'href' => route('mitmachen.builder'),
-                        'description' => 'Bewirb dich mit deinen Bauwerken',
-                    ],
-                    [
-                        'label' => 'Mitglied werden',
-                        'href' => route('mitmachen.mitgliedschaft'),
-                        'description' => 'Interesse an der Vereinsmitgliedschaft',
-                    ],
-                ],
-            ],
+            ['label' => 'Mitmachen', 'href' => route('mitmachen.builder')],
         ];
     }
 
@@ -159,7 +144,6 @@ final class Navigation
             ],
             'mitmachen' => [
                 ['label' => 'Builder werden', 'href' => route('mitmachen.builder')],
-                ['label' => 'Mitglied werden', 'href' => route('mitmachen.mitgliedschaft')],
                 ['label' => 'Bild einreichen', 'href' => route('galerie.upload')],
             ],
             'extern' => $externals,

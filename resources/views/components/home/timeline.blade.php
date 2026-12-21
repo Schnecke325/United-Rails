@@ -11,8 +11,8 @@
         title="Offizielle United-Rails-Historie"
         token="[PLATZHALTER: OFFIZIELLE UNITED-RAILS-HISTORIE]"
     >
-        Gründungsdatum, Eintragung des Vereins und die weiteren Stationen kommen vom
-        Verein. Die Zeitleiste ist fertig und wird dann gefüllt.
+        Die Stationen des Projekts liegen noch nicht vor. Die Zeitleiste ist fertig und
+        wird dann gefüllt.
     </x-ui.placeholder>
 @else
     <ol class="relative space-y-10 border-l-2 border-[var(--border-default)] pl-8">

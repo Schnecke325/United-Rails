@@ -3,7 +3,7 @@
 {{--
     Startbereich. Text links, Bannerbild rechts.
 
-    Das Bild liefert der Verein. Bis dahin steht dort ein Platzhalter im selben
+    Das Bild fehlt noch. Bis dahin steht dort ein Platzhalter im selben
     Seitenverhältnis, damit sich beim Austausch nichts verschiebt.
 --}}
 <section class="relative isolate overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--surface-0)]">
@@ -11,7 +11,7 @@
 
     <div class="ur-container grid items-center gap-12 py-16 sm:py-20 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-28">
         <div>
-            <span class="ur-eyebrow">Eingetragener Verein und Minecraft-Projekt</span>
+            <span class="ur-eyebrow">Minecraft-Eisenbahnprojekt</span>
 
             <h1 class="mt-5 text-hero font-semibold tracking-tight">{{ config('site.name') }}</h1>
 
@@ -21,7 +21,7 @@
 
             <p class="mt-6 max-w-xl text-lg text-fg-secondary">
                 Wir bauen in Minecraft ein Eisenbahnnetz: Strecken, Bahnhöfe, Fahrzeuge und einen
-                Betrieb nach Fahrplan. Getragen wird das Ganze von United Rails e.V.
+                Betrieb nach Fahrplan.
             </p>
 
             <div class="mt-9 flex flex-wrap gap-3">

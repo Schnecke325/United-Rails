@@ -7,9 +7,8 @@
 
     <x-ui.section tone="base">
         <x-ui.placeholder title="Impressumsangaben">
-            Vertretungsberechtigte Personen, Anschrift, Kontakt, Registergericht und
-            Registernummer liefert der Verein. Hier steht bewusst kein erfundener Text. Die
-            Seite bleibt bis zur Zulieferung leer.
+            Name, Anschrift und Kontakt des Betreibers liegen noch nicht vor. Hier steht
+            bewusst kein erfundener Text. Die Seite bleibt bis zur Zulieferung leer.
         </x-ui.placeholder>
     </x-ui.section>
 @endsection

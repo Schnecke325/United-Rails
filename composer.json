@@ -2,11 +2,10 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "united-rails/website",
     "type": "project",
-    "description": "Webseite von United Rails e.V.",
+    "description": "Webseite von United Rails",
     "keywords": [
         "united-rails",
-        "minecraft",
-        "verein"
+        "minecraft"
     ],
     "license": "MIT",
     "require": {

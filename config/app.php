@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'United Rails e.V.'),
+    'name' => env('APP_NAME', 'United Rails'),
 
     /*
     |--------------------------------------------------------------------------

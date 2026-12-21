@@ -1,7 +1,7 @@
 @props(['title', 'token' => null])
 
 {{--
-    Sichtbarer Platzhalter für Angaben, die der Verein noch liefern muss, und
+    Sichtbarer Platzhalter für Angaben, die noch fehlen, und
     für Anbindungen, deren Dokumentation noch aussteht.
 
     Deutlich als Platzhalter erkennbar, damit niemand ihn für eine echte Angabe

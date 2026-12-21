@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Team')
-@section('description', 'Die Teamprofile von United Rails e.V.')
+@section('description', 'Die Teamprofile von United Rails')
 
 @section('content')
     @php

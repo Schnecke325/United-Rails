@@ -74,11 +74,6 @@ final class PageController extends Controller
         return view('pages.mitmachen.builder');
     }
 
-    public function mitgliedschaft(): View
-    {
-        return view('pages.mitmachen.mitgliedschaft');
-    }
-
     public function community(): View
     {
         return view('pages.community');

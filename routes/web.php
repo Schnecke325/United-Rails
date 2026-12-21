@@ -32,8 +32,9 @@ Route::get('/galerie/upload', [PageController::class, 'galerieUpload'])->name('g
 Route::get('/downloads', [PageController::class, 'downloads'])->name('downloads');
 
 Route::get('/mitmachen/builder', [PageController::class, 'builder'])->name('mitmachen.builder');
-Route::get('/mitmachen/mitgliedschaft', [PageController::class, 'mitgliedschaft'])
-    ->name('mitmachen.mitgliedschaft');
+// Die Mitgliedschaftsseite ist vorerst abgeschaltet. Alte Links landen beim
+// Mitmachen; bewusst 302, damit die Adresse später wieder nutzbar ist.
+Route::redirect('/mitmachen/mitgliedschaft', '/mitmachen/builder');
 
 Route::get('/community', [PageController::class, 'community'])->name('community');
 

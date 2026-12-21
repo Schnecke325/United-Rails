@@ -5,18 +5,18 @@ declare(strict_types=1);
 /**
  * Stammdaten, interne Routen und externe Ziele der Seite.
  *
- * Enthält bewusst keine erfundenen Vereinstexte, nur Struktur und Beschriftung.
+ * Enthält bewusst keine erfundenen Texte, nur Struktur und Beschriftung.
  * Was noch nicht feststeht, bleibt leer. Die Oberfläche blendet solche Angaben
  * aus oder kennzeichnet sie als Platzhalter, statt etwas zu erfinden.
  */
 return [
 
-    'name' => 'United Rails e.V.',
+    'name' => 'United Rails',
     'short_name' => 'United Rails',
     'tagline' => 'Minecraft Railway Community',
 
     /** Kurzbeschreibung für Meta-Tags. Sachlich, kein erfundener Marketingtext. */
-    'description' => 'United Rails e.V. ist ein eingetragener Verein und eine Minecraft-Community '
+    'description' => 'United Rails ist eine Minecraft-Community '
         .'rund um Eisenbahn, Streckenbau, Bahnhöfe und Fahrpläne.',
 
     'locale' => 'de-DE',

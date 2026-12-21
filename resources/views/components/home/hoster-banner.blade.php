@@ -3,7 +3,7 @@
 {{--
     Partner- und Hosterbereich.
 
-    TODO: Name, Logo und Formulierung der Partnerschaft kommen vom Verein.
+    TODO: Name, Logo und Formulierung der Partnerschaft fehlen noch.
     Ohne konfigurierte HOSTER_URL bleibt hier ein sichtbarer Platzhalter.
 --}}
 <div class="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-1)] p-7 sm:p-9">

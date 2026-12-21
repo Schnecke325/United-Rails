@@ -1,7 +1,6 @@
-# United Rails e.V.: Webseite
+# United Rails: Webseite
 
-Webplattform für United Rails e.V.: öffentlicher Auftritt des Vereins und des
-Minecraft-Eisenbahnprojekts, Galerie mit Moderation, Bewerbungen, Modpack-Downloads,
+Webplattform für United Rails: öffentlicher Auftritt des Minecraft-Eisenbahnprojekts, Galerie mit Moderation, Bewerbungen, Modpack-Downloads,
 Serverseite mit Netzkarte und Verbindungssuche sowie ein geschützter interner Bereich.
 
 > **Stand der Umsetzung**
@@ -228,17 +227,17 @@ geplanten Aufgaben und Sicherung, steht in `docs/DEPLOYMENT.md`.
 
 ---
 
-## Was noch fehlt und vom Verein kommt
+## Was noch fehlt
 
 Diese Angaben dürfen nicht erfunden werden und stehen im Auftritt als sichtbare
 Platzhalter:
 
-- Vereinshistorie mit Daten
+- Historie mit Daten
 - Impressum und Datenschutzerklärung
-- offizielle Projekt- und Vereinsbeschreibung, Satzungsziele
+- offizielle Projektbeschreibung
 - Teamprofile
 - CRN-API: Dokumentation, Basis-URL, Authentifizierung, Datenmodelle
 - Quelle für den Live-Serverstatus
 - Kartenkacheln des Netzes
-- Bannerbild und Vereinslogo
+- Bannerbild und Logo
 - die noch offenen externen URLs
