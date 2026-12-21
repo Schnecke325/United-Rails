@@ -6,9 +6,19 @@
     <x-layout.page-header eyebrow="Rechtliches" title="Impressum" />
 
     <x-ui.section tone="base">
-        <x-ui.placeholder title="Impressumsangaben">
-            Name, Anschrift und Kontakt des Betreibers liegen noch nicht vor. Hier steht
-            bewusst kein erfundener Text. Die Seite bleibt bis zur Zulieferung leer.
-        </x-ui.placeholder>
+        <div class="space-y-6">
+            <x-ui.placeholder title="Name und Anschrift">
+                Name und Anschrift des Betreibers liegen noch nicht vor. Hier steht bewusst
+                kein erfundener Text.
+            </x-ui.placeholder>
+
+            <x-ui.prose>
+                <h2>Kontakt</h2>
+                <p>
+                    E-Mail:
+                    <a href="mailto:{{ config('site.contact_email') }}">{{ config('site.contact_email') }}</a>
+                </p>
+            </x-ui.prose>
+        </div>
     </x-ui.section>
 @endsection
