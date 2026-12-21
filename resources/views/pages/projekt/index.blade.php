@@ -28,8 +28,8 @@
 
             <div class="space-y-4">
                 <x-ui.placeholder title="Offizielle Projektbeschreibung">
-                    Der ausführliche Text zum Projekt, seinen Zielen und seinem Umfang kommt vom
-                    Verein. Die Abschnitte hier beschreiben nur die Arbeitsweise und enthalten
+                    Der ausführliche Text zum Projekt, seinen Zielen und seinem Umfang liegt
+                    noch nicht vor. Die Abschnitte hier beschreiben nur die Arbeitsweise und enthalten
                     keine offiziellen Aussagen.
                 </x-ui.placeholder>
                 <x-ui.button :href="route('mitmachen.builder')" variant="secondary">

@@ -1,11 +1,11 @@
 @extends('layouts.public')
 
 @section('title', 'Historie')
-@section('description', 'Die Entstehungsgeschichte von United Rails e.V. als Zeitleiste.')
+@section('description', 'Die Entstehungsgeschichte von United Rails als Zeitleiste.')
 
 @section('content')
     @php
-        // TODO: Die offiziellen Stationen der Vereinsgeschichte liegen noch nicht vor.
+        // TODO: Die offiziellen Stationen der Projektgeschichte liegen noch nicht vor.
         // Es werden bewusst keine Daten erfunden; die Zeitleiste bleibt bis dahin leer.
         $entries = [];
     @endphp

@@ -4,7 +4,7 @@
     Wortmarke mit technischem Signet: zwei Schienen, die in einer Weiche
     zusammenlaufen, darüber ein Signalpunkt.
 
-    TODO: Sobald der Verein ein Logo liefert, ersetzt es dieses Signet.
+    TODO: Sobald ein offizielles Logo vorliegt, ersetzt es dieses Signet.
 --}}
 <a
     href="{{ route('home') }}"

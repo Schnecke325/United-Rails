@@ -17,10 +17,10 @@ final class PublicPagesTest extends TestCase
     public static function seiten(): array
     {
         return [
-            ['/', 'United Rails e.V.'],
+            ['/', 'United Rails'],
             ['/projekt', 'Das Eisenbahnprojekt'],
             ['/projekt/historie', 'Historie'],
-            ['/ueber-uns', 'Verein, Projekt und Community'],
+            ['/ueber-uns', 'Projekt und Community'],
             ['/ueber-uns/team', 'Das Team'],
             ['/server', 'Das Netz'],
             ['/server/karte', 'Netzkarte'],
@@ -29,7 +29,6 @@ final class PublicPagesTest extends TestCase
             ['/galerie/upload', 'Bild einreichen'],
             ['/downloads', 'Modpack'],
             ['/mitmachen/builder', 'Builder werden'],
-            ['/mitmachen/mitgliedschaft', 'Mitglied werden'],
             ['/community', 'Discord und YouTube'],
             ['/impressum', 'Impressum'],
             ['/datenschutz', 'Datenschutz'],
@@ -45,6 +44,24 @@ final class PublicPagesTest extends TestCase
         $response->assertSee($ueberschrift, escape: false);
         $response->assertSee('Zum Inhalt springen');
         $response->assertSee('Hauptnavigation', escape: false);
+    }
+
+    public function test_keine_seite_nennt_den_verein(): void
+    {
+        foreach (self::seiten() as [$uri]) {
+            $html = (string) $this->get($uri)->getContent();
+
+            $this->assertDoesNotMatchRegularExpression(
+                '/verein|e\.\s?V\.|mitgliedschaft|mitglied werden/i',
+                $html,
+                "Vereinsbezug auf {$uri}",
+            );
+        }
+    }
+
+    public function test_mitgliedschaft_leitet_voruebergehend_zum_mitmachen(): void
+    {
+        $this->get('/mitmachen/mitgliedschaft')->assertStatus(302)->assertRedirect('/mitmachen/builder');
     }
 
     public function test_unbekannte_adresse_zeigt_die_eigene_fehlerseite(): void

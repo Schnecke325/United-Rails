@@ -19,7 +19,7 @@
         <x-ui.section-heading
             eyebrow="Überblick"
             title="Was ist United Rails?"
-            description="Ein Minecraft-Eisenbahnserver und ein eingetragener Verein. Gebaut wird ein zusammenhängendes Netz aus Strecken, Bahnhöfen und Fahrzeugen, betrieben nach Fahrplan."
+            description="Ein Minecraft-Eisenbahnserver. Gebaut wird ein zusammenhängendes Netz aus Strecken, Bahnhöfen und Fahrzeugen, betrieben nach Fahrplan."
         />
         <x-home.feature-grid />
     </x-ui.section>
@@ -30,15 +30,15 @@
             <x-ui.section-heading
                 eyebrow="Projekt"
                 title="Das Projekt"
-                description="Strecken werden geplant, gebaut, angebunden und in Betrieb genommen. Das Projekt ist auf Dauer angelegt, der Verein gibt ihm die organisatorische Grundlage."
+                description="Strecken werden geplant, gebaut, angebunden und in Betrieb genommen. Das Projekt ist auf Dauer angelegt."
             />
             <div class="space-y-5">
                 <x-ui.placeholder
-                    title="Offizielle Vereinshistorie"
+                    title="Offizielle Historie"
                     token="[PLATZHALTER: OFFIZIELLE UNITED-RAILS-HISTORIE]"
                 >
                     Gründungsdaten und Meilensteine liegen noch nicht vor. Die Zeitleiste steht
-                    bereit und wird gefüllt, sobald der Verein die offiziellen Angaben liefert.
+                    bereit und wird gefüllt, sobald die offiziellen Angaben da sind.
                     Es werden keine Daten erfunden.
                 </x-ui.placeholder>
                 <x-ui.button :href="route('projekt.historie')" variant="secondary">
@@ -128,12 +128,12 @@
     <x-ui.section tone="grid">
         <x-ui.section-heading
             eyebrow="Mitmachen"
-            title="Zwei Wege in das Projekt"
-            description="Bau mit am Netz oder unterstütze den Verein als Mitglied."
+            title="Bau mit am Netz"
+            description="Bewirb dich mit eigenen Bauwerken oder Fahrzeugen als Builder."
             align="center"
             class="mx-auto"
         />
-        <div class="mx-auto mt-10 grid max-w-4xl gap-4 md:grid-cols-2">
+        <div class="mx-auto mt-10 max-w-xl">
             <x-ui.card interactive>
                 <x-ui.card-body class="flex h-full flex-col gap-4">
                     <x-ui.card-title>Builder werden</x-ui.card-title>
@@ -143,18 +143,6 @@
                     </p>
                     <a href="{{ route('mitmachen.builder') }}" class="text-accent hover:underline">
                         Zur Bewerbung
-                    </a>
-                </x-ui.card-body>
-            </x-ui.card>
-            <x-ui.card interactive>
-                <x-ui.card-body class="flex h-full flex-col gap-4">
-                    <x-ui.card-title>Mitglied werden</x-ui.card-title>
-                    <p class="flex-1 text-sm text-fg-secondary">
-                        Sag uns, dass du Mitglied im United Rails e.V. werden möchtest. Für den
-                        ersten Schritt reichen Minecraft-Name und Discord-Name.
-                    </p>
-                    <a href="{{ route('mitmachen.mitgliedschaft') }}" class="text-accent hover:underline">
-                        Interesse bekunden
                     </a>
                 </x-ui.card-body>
             </x-ui.card>

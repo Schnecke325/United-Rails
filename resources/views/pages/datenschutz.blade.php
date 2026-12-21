@@ -8,7 +8,7 @@
     <x-ui.section tone="base">
         <div class="space-y-6">
             <x-ui.placeholder title="Datenschutzerklärung">
-                Die Erklärung liefert der Verein. Es wird kein rechtlicher Text erfunden.
+                Die Erklärung liegt noch nicht vor. Es wird kein rechtlicher Text erfunden.
             </x-ui.placeholder>
 
             <x-ui.prose>
@@ -22,7 +22,6 @@
                     <li>Anmeldung von Teammitgliedern über Discord (Discord-ID, Benutzername, Avatar)</li>
                     <li>Galerie-Uploads (Minecraft-Name, optional Discord-Name, Bild, Titel, Beschreibung)</li>
                     <li>Builder-Bewerbungen (Minecraft-Name, Discord-Name, Begründung, Bilder)</li>
-                    <li>Interessensbekundungen zur Mitgliedschaft (Minecraft-Name, Discord-Name, Motivation)</li>
                     <li>Protokoll administrativer Aktionen im internen Bereich</li>
                     <li>Server-Logs des Hosters</li>
                     <li>

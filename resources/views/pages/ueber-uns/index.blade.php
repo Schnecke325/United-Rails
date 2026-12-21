@@ -1,12 +1,11 @@
 @extends('layouts.public')
 
 @section('title', 'Über uns')
-@section('description', 'United Rails e.V.: eingetragener Verein, Minecraft-Eisenbahnprojekt, Community und Team.')
+@section('description', 'United Rails: Minecraft-Eisenbahnprojekt, Community und Team.')
 
 @section('content')
     @php
         $pillars = [
-            ['title' => 'Der Verein', 'body' => 'United Rails e.V. ist ein eingetragener Verein. Er trägt das Projekt organisatorisch und langfristig.'],
             ['title' => 'Das Minecraft-Projekt', 'body' => 'Auf dem Server entsteht ein zusammenhängendes Eisenbahnnetz mit Strecken, Bahnhöfen, Fahrzeugen und Fahrplänen.'],
             ['title' => 'Die Community', 'body' => 'Gebaut, geplant und gefahren wird gemeinsam. Der Austausch läuft über Discord.'],
         ];
@@ -14,12 +13,12 @@
 
     <x-layout.page-header
         eyebrow="Über uns"
-        title="Verein, Projekt und Community"
-        description="United Rails ist beides: ein Minecraft-Eisenbahnprojekt und ein eingetragener Verein, der es trägt."
+        title="Projekt und Community"
+        description="United Rails ist ein Minecraft-Eisenbahnprojekt mit eigener Community."
     />
 
     <x-ui.section tone="base">
-        <ul class="grid gap-4 md:grid-cols-3">
+        <ul class="grid gap-4 md:grid-cols-2">
             @foreach ($pillars as $pillar)
                 <li>
                     <x-ui.card class="h-full">
@@ -32,7 +31,7 @@
             @endforeach
         </ul>
 
-        <div class="mt-10 grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-start">
+        <div class="mt-10">
             <x-ui.prose>
                 <h2>Ziele</h2>
                 <p>
@@ -40,10 +39,6 @@
                     gebaut, sondern auch betrieben, gepflegt und erweitert.
                 </p>
             </x-ui.prose>
-            <x-ui.placeholder title="Offizielle Vereinsangaben">
-                Satzungsziele, Zweck des Vereins, Gründungsdaten und offizielle Formulierungen
-                liefert der Verein. Bis dahin steht hier keine offizielle Aussage.
-            </x-ui.placeholder>
         </div>
     </x-ui.section>
 
